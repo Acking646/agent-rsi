@@ -4,11 +4,14 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(git -C "$PROJECT_ROOT" rev-parse --show-toplevel)"
-CODE_PATH="$PROJECT_ROOT/Agent_RSI/third_party/ModularRSI"
-REVISION_FILE="$PROJECT_ROOT/Agent_RSI/data/manifests/DATASET_REVISION.txt"
+CODE_PATH="$PROJECT_ROOT/third_party/ModularRSI"
+REVISION_FILE="$PROJECT_ROOT/data/manifests/DATASET_REVISION.txt"
 DATA_REVISION="$(tr -d '[:space:]' < "$REVISION_FILE")"
-DATA_PATH="${MODULARRSI_DATA_DIR:-$PROJECT_ROOT/Agent_RSI/.local/ModularRSI_2000_Instances}"
-DATA_URL="https://huggingface.co/datasets/IQuestLab/ModularRSI_2000_Instances"
+DATA_PATH="${MODULARRSI_DATA_DIR:-$PROJECT_ROOT/.local/ModularRSI_2000_Instances}"
+# hf-mirror.com is resumable through git/LFS and can be overridden for another
+# mirror or the official endpoint. Re-running this script is intentionally safe.
+HF_ENDPOINT="${HF_ENDPOINT:-https://hf-mirror.com}"
+DATA_URL="${HF_ENDPOINT%/}/datasets/IQuestLab/ModularRSI_2000_Instances"
 
 case "$(uname -s)" in
   MINGW*|MSYS*|CYGWIN*)
@@ -36,8 +39,8 @@ if git -C "$DATA_PATH" lfs env >/dev/null 2>&1; then
   git -C "$DATA_PATH" lfs pull
 fi
 
-cmp "$PROJECT_ROOT/Agent_RSI/data/manifests/tb_manifest.json" "$DATA_PATH/tb/manifest.json"
-cmp "$PROJECT_ROOT/Agent_RSI/data/manifests/swe_manifest.json" "$DATA_PATH/swe/manifest.json"
+cmp "$PROJECT_ROOT/data/manifests/tb_manifest.json" "$DATA_PATH/tb/manifest.json"
+cmp "$PROJECT_ROOT/data/manifests/swe_manifest.json" "$DATA_PATH/swe/manifest.json"
 
 printf 'ModularRSI code: %s\n' "$(git -C "$CODE_PATH" rev-parse HEAD)"
 printf 'ModularRSI data: %s\n' "$(git -C "$DATA_PATH" rev-parse HEAD)"
