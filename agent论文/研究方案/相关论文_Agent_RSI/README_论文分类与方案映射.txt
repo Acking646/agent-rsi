@@ -1,4 +1,4 @@
-﻿Agent RSI 相关论文整理
+Agent RSI 相关论文整理
 
 来源文档：D:\jhli\agent论文\研究方案\Agent_RSI方法实现.docx
 整理日期：2026-11-26
@@ -23,6 +23,8 @@
 
 二、目录
 01_RSI_Agent自我改进
+- Harness_Zero_2609.24974.pdf
+- BaseRSI_2611.24578.pdf
 - RISE_Recursive_Introspection_2407.18219.pdf
 - Reflexion_2303.11366.pdf
 - Self_Refine_2303.17651.pdf
@@ -50,6 +52,7 @@
 - Step_Level_Sparse_Autoencoder_2603.03031.pdf
 
 三、与本方案的映射
+A0. Harness internalization and Base RSI: Harness-Zero, BaseRSI.
 A. RSI 外部闭环：RISE、Reflexion、Self-Refine、GEPA、ReasoningBank、Voyager。
 B. Agent 自修改边界：Gödel Agent、Darwin Gödel Machine。
 C. 内部状态与反思忠实性：State over Tokens、Turpin、Reasoning Models Don't Always Say、Thought Anchors、When CoT Fails。

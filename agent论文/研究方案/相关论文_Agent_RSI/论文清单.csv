@@ -18,3 +18,5 @@ Sparse_Autoencoders_Interpretable_Features_2309.08600.pdf,SAE与特征分析,稀
 Scaling_Evaluating_SAEs_2406.04093.pdf,SAE与特征分析,SAE规模化训练和评估,https://arxiv.org/abs/2406.04093
 Do_SAEs_Identify_Reasoning_Features_2601.05679.pdf,SAE与特征分析,评估SAE特征是否对应推理功能,https://arxiv.org/abs/2601.05679
 Step_Level_Sparse_Autoencoder_2603.03031.pdf,SAE与特征分析,逐步骤稀疏特征分析,https://arxiv.org/abs/2603.03031
+Harness_Zero_2609.24974.pdf,RSI_Agent_self_improvement,Harness distillation via Agent-as-Harness; internalizes external harness behavior,https://arxiv.org/abs/2609.24974
+BaseRSI_2611.24578.pdf,RSI_Agent_self_improvement,Training-free harness internalization for recursive self-improvement of a base vision-language model,https://arxiv.org/abs/2611.24578
