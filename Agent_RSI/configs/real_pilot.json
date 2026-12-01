@@ -68,6 +68,8 @@
                                           ],
                                "storage":  "npz",
                                "dtype":  "float16",
+                               "capture_all_tokens":  false,
+                               "max_saved_tokens_per_call":  8,
                                "layers":  [
                                               3,
                                               10,

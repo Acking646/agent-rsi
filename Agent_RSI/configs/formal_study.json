@@ -98,5 +98,14 @@
     "environment": "docker",
     "max_new_tokens": 768,
     "thinking": true
+  },
+  "activation_capture": {
+    "sites": ["residual", "attention", "mlp"],
+    "stages": ["prompt_end", "proposal_prefix"],
+    "capture_all_tokens": false,
+    "max_saved_tokens_per_call": 8,
+    "layers": [3, 10, 17, 24, 31],
+    "storage": "npz",
+    "dtype": "float16"
   }
 }

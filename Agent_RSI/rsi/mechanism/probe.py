@@ -79,10 +79,22 @@ def _stage_index(data, row, stage: str) -> int:
     if input_tokens < 1:
         raise ValueError(f"Invalid input token count: {row['activation_path']}")
     if stage == "prompt_end":
-        return 0
-    if stage == "proposal_prefix":
-        return row["proposal_prefix_index"]
-    raise ValueError(f"Unknown activation stage: {stage}")
+        original_index = 0
+    elif stage == "proposal_prefix":
+        original_index = row["proposal_prefix_index"]
+    else:
+        raise ValueError(f"Unknown activation stage: {stage}")
+    # Bounded activation capture stores a compressed subset of the original
+    # forward positions. Map the original stage index into that subset.
+    if "saved_token_indices" in data.files:
+        saved = data["saved_token_indices"]
+        matches = np.flatnonzero(saved == original_index)
+        if not len(matches):
+            raise ValueError(
+                f"Stage {stage} index {original_index} was not saved: {row['activation_path']}"
+            )
+        return int(matches[0])
+    return original_index
 
 
 def feature(row, site, stage):

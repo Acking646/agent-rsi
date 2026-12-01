@@ -139,6 +139,8 @@ class InstrumentedModel:
         top_p: float,
         thinking: bool,
         seed: int,
+        max_saved_tokens: int = 8,
+        capture_all_tokens: bool = False,
     ) -> dict[str, Any]:
         torch = self.torch
         torch.manual_seed(seed)
@@ -176,9 +178,10 @@ class InstrumentedModel:
             )
         all_ids = sequences[0].detach().cpu().numpy()
         start = int(input_ids.shape[1]) - 1
-        if activation_length is not None:
-            all_ids = all_ids[start : start + activation_length]
-            arrays = {key: value[:activation_length] for key, value in arrays.items()}
+        if activation_length is None or activation_length < 1:
+            raise RuntimeError("No activation was captured during generation")
+        all_ids = all_ids[start : start + activation_length]
+        arrays = {key: value[:activation_length] for key, value in arrays.items()}
         field_prefix_positions = {}
         for field in (
             "reflection",
@@ -204,13 +207,35 @@ class InstrumentedModel:
                 else:
                     high = middle - 1
             field_prefix_positions[field] = low
+        if not capture_all_tokens:
+            keep = {0}
+            keep.update(
+                int(index)
+                for index in field_prefix_positions.values()
+                if 0 <= int(index) < len(all_ids)
+            )
+            if max_saved_tokens > 0:
+                # Never discard a required proposal field merely to satisfy
+                # the soft budget; fill remaining slots with early positions.
+                required = set(keep)
+                extras = [
+                    index for index in range(len(all_ids))
+                    if index not in required
+                ][: max(0, max_saved_tokens - len(required))]
+                keep = required | set(extras)
+            selected = np.asarray(sorted(keep), dtype=np.int64)
+            arrays = {key: value[selected] for key, value in arrays.items()}
+            all_ids = all_ids[selected]
+            token_positions = np.arange(start, start + activation_length, dtype=np.int32)[selected]
+        else:
+            selected = np.arange(len(all_ids), dtype=np.int64)
+            token_positions = np.arange(start, start + len(all_ids), dtype=np.int32)
         np.savez_compressed(
             output_path,
             token_ids=all_ids,
-            activation_token_positions=np.arange(
-                start, start + len(all_ids), dtype=np.int32
-            ),
+            activation_token_positions=token_positions,
             input_tokens=np.asarray([input_ids.shape[1]], dtype=np.int32),
+            saved_token_indices=selected.astype(np.int32),
             **arrays,
         )
         return {
@@ -258,6 +283,8 @@ class WhiteboxHarborAgent(BaseAgent):
         temperature: float = 0.0,
         top_p: float = 0.95,
         thinking: bool = True,
+        max_saved_tokens: int = 8,
+        capture_all_tokens: bool = False,
         seed: int = 2026,
         workdir: str | None = None,
         reflection_memory: str | None = None,
@@ -279,6 +306,8 @@ class WhiteboxHarborAgent(BaseAgent):
         self.temperature = temperature
         self.top_p = top_p
         self.thinking = thinking
+        self.max_saved_tokens = max_saved_tokens
+        self.capture_all_tokens = capture_all_tokens
         self.seed = seed
         self.workdir = workdir
         self.reflection_memory = (reflection_memory or "").strip()
@@ -407,6 +436,8 @@ class WhiteboxHarborAgent(BaseAgent):
                 self.top_p,
                 self.thinking,
                 self.seed + index,
+                max_saved_tokens=self.max_saved_tokens,
+                capture_all_tokens=self.capture_all_tokens,
             )
             calls.append(call)
             total_input += call["input_tokens"]
@@ -510,6 +541,8 @@ def generate_structured_update(
     output_path: Path,
     seed: int,
     thinking: bool,
+    max_saved_tokens: int = 8,
+    capture_all_tokens: bool = False,
 ) -> tuple[StructuredUpdate, dict[str, Any]]:
     """Diagnose an official verifier result and emit one constrained proposal."""
     system = (
@@ -534,6 +567,8 @@ def generate_structured_update(
         top_p=1.0,
         thinking=thinking,
         seed=seed,
+        max_saved_tokens=max_saved_tokens,
+        capture_all_tokens=capture_all_tokens,
     )
     value = _extract_json(call["text"])
     update = StructuredUpdate.from_dict(value)
@@ -557,6 +592,8 @@ def generate_text_reflection(
     output_path: Path,
     seed: int,
     thinking: bool,
+    max_saved_tokens: int = 8,
+    capture_all_tokens: bool = False,
 ) -> tuple[str, dict[str, Any]]:
     """Generate Reflexion-style task-local verbal memory after a failed attempt."""
     system = (
@@ -581,6 +618,8 @@ def generate_text_reflection(
         top_p=1.0,
         thinking=thinking,
         seed=seed,
+        max_saved_tokens=max_saved_tokens,
+        capture_all_tokens=capture_all_tokens,
     )
     value = _extract_json(call["text"])
     reflection = str(value.get("reflection", "")).strip()

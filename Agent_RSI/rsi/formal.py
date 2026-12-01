@@ -22,6 +22,7 @@ from rsi.datasets import (
 from rsi.evolution.version_store import GateDecision, VersionStore
 from rsi.harness.compiler import HarnessCompiler
 from rsi.harness.schema import HarnessSpec
+from rsi.run_manifest import write_run_manifest
 
 
 def _json_default(value: Any):
@@ -55,6 +56,7 @@ class FormalRunner:
         self.config = config
         self.output = output
         self.output.mkdir(parents=True, exist_ok=False)
+        write_run_manifest(self.output, config)
         self.model = config["model"]
         self.agent = config["agent"]
         self.dataset = config["dataset"]
@@ -101,6 +103,16 @@ class FormalRunner:
                     "temperature": float(self.agent.get("temperature", 0.0)),
                     "top_p": float(self.agent.get("top_p", 0.95)),
                     "thinking": bool(self.agent.get("thinking", True)),
+                    "max_saved_tokens": int(
+                        self.config.get("activation_capture", {}).get(
+                            "max_saved_tokens_per_call", 8
+                        )
+                    ),
+                    "capture_all_tokens": bool(
+                        self.config.get("activation_capture", {}).get(
+                            "capture_all_tokens", False
+                        )
+                    ),
                     "seed": seed,
                     "workdir": self.agent.get("workdir"),
                     "reflection_memory": (reflection_memory or {}).get(task.name),
@@ -194,6 +206,16 @@ class FormalRunner:
                     output_path=target / "activations" / f"proposal-{index:04d}.npz",
                     seed=int(self.config["seed"]) + index,
                     thinking=bool(self.agent.get("thinking", True)),
+                    max_saved_tokens=int(
+                        self.config.get("activation_capture", {}).get(
+                            "max_saved_tokens_per_call", 8
+                        )
+                    ),
+                    capture_all_tokens=bool(
+                        self.config.get("activation_capture", {}).get(
+                            "capture_all_tokens", False
+                        )
+                    ),
                 )
                 enriched = with_diagnosis(
                     record,
