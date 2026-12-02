@@ -1,0 +1,502 @@
+{
+  "date": "2026-12-02",
+  "library": "D:\\jhli\\agent论文",
+  "backup_root": "D:\\jhli-paper-backups\\20261202_145411",
+  "counts": {
+    "before_pdfs": 72,
+    "after_pdfs": 66,
+    "research_papers": 65,
+    "backup": "D:\\jhli-paper-backups\\20261202_145411",
+    "categories": {
+      "01_Harness与持久修复": 13,
+      "02_失败归因与信用分配": 7,
+      "03_内部状态与因果机制": 13,
+      "04_SAE与特征分析": 4,
+      "05_轨迹技能与记忆": 7,
+      "06_RSI基础与开放式演化": 10,
+      "07_Harness内化与权重更新": 3,
+      "08_泛化与持续学习": 3,
+      "09_综述": 1,
+      "10_多语言与语言机制": 4
+    },
+    "retained_file_moves": 67,
+    "removed_paper_copies": 6,
+    "archived_indexes": [
+      "精读论文分类.md",
+      "研究方案/相关论文_Agent_RSI/README_论文分类与方案映射.txt",
+      "研究方案/相关论文_Agent_RSI/论文清单.csv"
+    ]
+  },
+  "moves": [
+    {
+      "original": "研究方案/MODULARRSI.pdf",
+      "current": "01_Harness与持久修复/ModularRSI - Modular and Generalizable Recursive Harness Self-Improvement.pdf",
+      "sha256": "b95355348676bf6eca597fec3a696a0cc18f8b1ed0d0de3a645e1e415d6525c6",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/AutoSaddler - Automatic Harness Optimization with Durable Updates from Agent Execution Traces.pdf",
+      "current": "01_Harness与持久修复/AutoSaddler - Automatic Harness Optimization with Durable Updates from Agent Execution Traces.pdf",
+      "sha256": "aac03c47c683c5181d5c932f28632579473b52d3edee0c31a0f61f3915dbe3f3",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/GEPA - Reflective Prompt Evolution Can Outperform Reinforcement Learning.pdf",
+      "current": "01_Harness与持久修复/GEPA - Reflective Prompt Evolution Can Outperform Reinforcement Learning.pdf",
+      "sha256": "ab3a5139bac83f192ad67529368d77b84b0d807e95a8e4fd0daa8d45fd046bec",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/RESKILL - Explicit Failure Attribution and Structured Repair for Interactive Language Agents.pdf",
+      "current": "01_Harness与持久修复/RESKILL - Explicit Failure Attribution and Structured Repair for Interactive Language Agents.pdf",
+      "sha256": "89c0b5a1fcade27d7dcaeea2a59303ed02e2c9122964f91fde22b3b4f2421db5",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/EVO-HARNESS Context-to-Harness Skill Compilation for Self-Evolving Agents.pdf",
+      "current": "01_Harness与持久修复/EVO-HARNESS Context-to-Harness Skill Compilation for Self-Evolving Agents.pdf",
+      "sha256": "8a24e08c9182fe54689fdc8c0e6c38b6b34d1c20324fd2cb0b01b13fd2b5569c",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/RRSI_Regularized_Recursi.pdf",
+      "current": "01_Harness与持久修复/RRSI - Regularized Recursive Self-Improvement of Agent Harnesses.pdf",
+      "sha256": "1ed6284c2714e3fb439253fe8c97fc19299fc604afedb1e2da5a66aeccb28822",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/GUI-HARVEST - Self-Improving GUI Agents through Evidence-Driven Harness Evolution.pdf",
+      "current": "01_Harness与持久修复/GUI-HARVEST - Self-Improving GUI Agents through Evidence-Driven Harness Evolution.pdf",
+      "sha256": "4a4ade554c05fd9d659099a3b93634f7e7c62d21f7d4b8ff92bb3250182147c6",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/Learning from Research - Toward Lifelong Agent Harness Evolution.pdf",
+      "current": "01_Harness与持久修复/Learning from Research - Toward Lifelong Agent Harness Evolution.pdf",
+      "sha256": "c7481bd20b5713831796b5282a8c8ecfb2dc0adbcaa66d42d825faa9b941184f",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/AEL - Evolving Agent Harness in Open-Ended Environments.pdf",
+      "current": "01_Harness与持久修复/AEL - Evolving Agent Harness in Open-Ended Environments.pdf",
+      "sha256": "ce2b01660ae62d0f6edb3460cc583d631ba8cbcd50edf8af2114f8b03c73f830",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/Living-Harness Is an Interactive-Agent Evolver.pdf",
+      "current": "01_Harness与持久修复/Living-Harness Is an Interactive-Agent Evolver.pdf",
+      "sha256": "d9924deef641dc28fc08a047b8c3193fa3427e59c4b19d8afae9f33da970c550",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/LongHarness - Advancing Agentic Reasoning over 100M-Token Corpora via Stateful Evidence Management.pdf",
+      "current": "01_Harness与持久修复/LongHarness - Advancing Agentic Reasoning over 100M-Token Corpora via Stateful Evidence Management.pdf",
+      "sha256": "ac8a039ffdffdcbb081d6fa8d66f0428addb86e67212eaa695195c1dd39bab0e",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/Context Language Models.pdf",
+      "current": "01_Harness与持久修复/Context Language Models.pdf",
+      "sha256": "ac5c926814434d8ad2f499183cd2a81e53b4c14f327587f99980ade9157db01b",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/Harness Updating Is Not Harness Benefit - Disentangling Evolution Capabilities in Self-Evolving LLM Agents.pdf",
+      "current": "01_Harness与持久修复/Harness Updating Is Not Harness Benefit - Disentangling Evolution Capabilities in Self-Evolving LLM Agents.pdf",
+      "sha256": "03ebc27b0f0e4530acc145f2773f7b2ed52ff933e2e8e6e19365782fe6b594bf",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/A Mechanistic Study of Automated Failure Attribution in LLM-based Agentic Systems.pdf",
+      "current": "02_失败归因与信用分配/A Mechanistic Study of Automated Failure Attribution in LLM-based Agentic Systems.pdf",
+      "sha256": "b278d84feb2335a4b5467175360c638218e9d063a088977cc6a4d7eae4abf4f6",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/ReCast - Attribution-Oriented Step Representation Learning for LLM-Based Agent Systems.pdf",
+      "current": "02_失败归因与信用分配/ReCast - Attribution-Oriented Step Representation Learning for LLM-Based Agent Systems.pdf",
+      "sha256": "6ecfbefae6f08665f1864bb01f55bf774e4627fed4df3ea04d90baf1dd377960",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/AgentRx - Diagnosing AI Agent Failures from Execution Trajectories.pdf",
+      "current": "02_失败归因与信用分配/AgentRx - Diagnosing AI Agent Failures from Execution Trajectories.pdf",
+      "sha256": "cda1dfbb4058bc98f8741b53e39ef73519a8b9931996b73307016f3c0cca18e1",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/Executable Prefix Values for Locating Agent Failures.pdf",
+      "current": "02_失败归因与信用分配/Executable Prefix Values for Locating Agent Failures.pdf",
+      "sha256": "166b64bede0c722110109ecacacba4a45b183b5a7bef6abf496a10843931312b",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/Who and When Pro - Can LLMs Really Attribute Failures in AI Agents.pdf",
+      "current": "02_失败归因与信用分配/Who and When Pro - Can LLMs Really Attribute Failures in AI Agents.pdf",
+      "sha256": "a85506fa6d8235758e3495f2a8037e8e06dd85fa0ce5c8f1ccf96be8470272af",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/Why Do Multi-Agent LLM Systems Fail - MAST.pdf",
+      "current": "02_失败归因与信用分配/Why Do Multi-Agent LLM Systems Fail - MAST.pdf",
+      "sha256": "1b9e317a2a421e60ca2b2eda4a30844557a01e63286a790890c0ecef32d25460",
+      "action": "retained"
+    },
+    {
+      "original": "失败归因与表示学习/My Fault - Self-Diagnosis as Credit Assignment in Self-Evolving Agentic Reinforcement Learning.pdf",
+      "current": "02_失败归因与信用分配/My Fault - Self-Diagnosis as Credit Assignment in Self-Evolving Agentic Reinforcement Learning.pdf",
+      "sha256": "1165bda368ad204ba33d63d7a181631fc7ef35e7ac24300e9df8048793dd66d4",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/s42256-026-01303-y.pdf",
+      "current": "03_内部状态与因果机制/State over Tokens - Characterizing the Role of Reasoning Tokens in Large Language Models.pdf",
+      "sha256": "371ba16304b08c0b75bb01758e28f0b830e2675cf77ccfb02cc7b917369b6b36",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/02_内部状态与反思忠实性/Turpin_Unfaithful_CoT_2305.04388.pdf",
+      "current": "03_内部状态与因果机制/Turpin_Unfaithful_CoT_2305.04388.pdf",
+      "sha256": "f68cfafe59e7acef0f03ec0bdcfe34fb64154db8c354e17b0ee11e0c2c4bb708",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/02_内部状态与反思忠实性/Reasoning_Models_Dont_Always_Say_2505.05410.pdf",
+      "current": "03_内部状态与因果机制/Reasoning_Models_Dont_Always_Say_2505.05410.pdf",
+      "sha256": "546afa672e0c50d50b7c86b7dbacb6f51d200be74f33577012d98cb18eee7600",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/02_内部状态与反思忠实性/Thought_Anchors_2506.19143.pdf",
+      "current": "03_内部状态与因果机制/Thought_Anchors_2506.19143.pdf",
+      "sha256": "7b2d6a4146d06fb7c6d1ca3a88a965bffe71c937f206d1ebed2c35692648d737",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/02_内部状态与反思忠实性/When_CoT_Fails_2604.23351.pdf",
+      "current": "03_内部状态与因果机制/When_CoT_Fails_2604.23351.pdf",
+      "sha256": "abbc20f99b876322a54e7dcd7f258414d5fcd0f678633b37ddc3355446183f0c",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/From Latent Signals to Reflection Behavior - Tracing Meta-Cognitive Activation Trajectory in R1-Style LLMs.pdf",
+      "current": "03_内部状态与因果机制/From Latent Signals to Reflection Behavior - Tracing Meta-Cognitive Activation Trajectory in R1-Style LLMs.pdf",
+      "sha256": "9948d889a86646e072edfa9bbe892ce2515a5d57faa8fd224d142786aa7bb539",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/Hidden Error Awareness in Chain-of-Thought Reasoning - The Signal Is Diagnostic, Not Causal.pdf",
+      "current": "03_内部状态与因果机制/Hidden Error Awareness in Chain-of-Thought Reasoning - The Signal Is Diagnostic, Not Causal.pdf",
+      "sha256": "388cfcf7a4fe8141f223514fa4c43fb7e93cf3cda6d9cd5308333a02ac3024e1",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/Mechanistic Interpretability of Chain-of-Thought Reasoning via Sequential Activation Patching.pdf",
+      "current": "03_内部状态与因果机制/Mechanistic Interpretability of Chain-of-Thought Reasoning via Sequential Activation Patching.pdf",
+      "sha256": "640ee8ebda99841195ee5792b3ef77f46663f0797055546e9bcfdd2cd858cb38",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/Towards Best Practices of Activation Patching in Language Models - Metrics and Methods.pdf",
+      "current": "03_内部状态与因果机制/Towards Best Practices of Activation Patching in Language Models - Metrics and Methods.pdf",
+      "sha256": "8ba9f928e321ad2f319bf0ac62ae582d8a70befbe88d0f85773302d64252d396",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/The Curse of Multiple Mediators - Hidden Interaction Effects in Activation Patching.pdf",
+      "current": "03_内部状态与因果机制/The Curse of Multiple Mediators - Hidden Interaction Effects in Activation Patching.pdf",
+      "sha256": "a1d2764732ffb1aa7fea8d1d574864e8a0c7fa64f5d48ac9305747275bccc339",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/Is This the Subspace You Are Looking For - An Interpretability Illusion for Subspace Activation Patching.pdf",
+      "current": "03_内部状态与因果机制/Is This the Subspace You Are Looking For - An Interpretability Illusion for Subspace Activation Patching.pdf",
+      "sha256": "0a7180b9e05c4224e23b414502f821cb1c098404517a0ec3fe9633c48560d09d",
+      "action": "retained"
+    },
+    {
+      "original": "内部状态与因果机制/Triggering Chain-of-Thought via Latent Feature Interventions in Large Language Models.pdf",
+      "current": "03_内部状态与因果机制/Triggering Chain-of-Thought via Latent Feature Interventions in Large Language Models.pdf",
+      "sha256": "b19a28068d5b3869a2e7f86629cb6fbdc30e74ee8fb51a4c5ca5b9e681dcc8d8",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/03_因果机制解释/ROME_Locating_Editing_Factual_Associations_2202.05262.pdf",
+      "current": "03_内部状态与因果机制/ROME_Locating_Editing_Factual_Associations_2202.05262.pdf",
+      "sha256": "d7c17f896cca512fb258261421b073baa6f4e6e44b6bb7ada5c90185f423054a",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/04_SAE与特征分析/Sparse_Autoencoders_Interpretable_Features_2309.08600.pdf",
+      "current": "04_SAE与特征分析/Sparse_Autoencoders_Interpretable_Features_2309.08600.pdf",
+      "sha256": "0475237e835c07738a74b2f372f0b7aa33ac047dce6affd49bb750dc4009e661",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/04_SAE与特征分析/Scaling_Evaluating_SAEs_2406.04093.pdf",
+      "current": "04_SAE与特征分析/Scaling_Evaluating_SAEs_2406.04093.pdf",
+      "sha256": "af4f4901be724a4f1874b1dda311ecaea3c38dba3586bc61aec4b207b08a3352",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/04_SAE与特征分析/Do_SAEs_Identify_Reasoning_Features_2601.05679.pdf",
+      "current": "04_SAE与特征分析/Do_SAEs_Identify_Reasoning_Features_2601.05679.pdf",
+      "sha256": "e31b8aa3436a32cda0721e4dbf1177caec3b99cd8355b267ca822ea414af6606",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/04_SAE与特征分析/Step_Level_Sparse_Autoencoder_2603.03031.pdf",
+      "current": "04_SAE与特征分析/Step_Level_Sparse_Autoencoder_2603.03031.pdf",
+      "sha256": "4643d50ab5ba21586b690fcc3169053e3f438b339a70d106297a386bbfa5bfb7",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/ReasoningBank - Scaling Agent Self-Evolving with Reasoning Memory.pdf",
+      "current": "05_轨迹技能与记忆/ReasoningBank - Scaling Agent Self-Evolving with Reasoning Memory.pdf",
+      "sha256": "d9e08c61ab714304a6a88e014f552597d9ac654c4cb23dc63a5d53248715da13",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/SkillForge - Learning from Success-Failure Boundaries for Consistent Long-Horizon Agents.pdf",
+      "current": "05_轨迹技能与记忆/SkillForge - Learning from Success-Failure Boundaries for Consistent Long-Horizon Agents.pdf",
+      "sha256": "c18353fe3691a2f31755d206d46e256a2b9d54c7f6c11f514368d9fed1511195",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/SKILLREVISE - Improving LLM-Authored Agent Skills via Trace-Conditioned Skill Revision.pdf",
+      "current": "05_轨迹技能与记忆/SKILLREVISE - Improving LLM-Authored Agent Skills via Trace-Conditioned Skill Revision.pdf",
+      "sha256": "0380569ebee4f8e03f4e5e52b6926b7e7c651ff9696d1cbff7af5804989cc284",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/When Not to Imitate - Boundary-Aware Skill Memory for Reliable Tool-Use LLM Agents.pdf",
+      "current": "05_轨迹技能与记忆/When Not to Imitate - Boundary-Aware Skill Memory for Reliable Tool-Use LLM Agents.pdf",
+      "sha256": "c2624f726519ad084ab012e8640ba589234361055424f251923e3b008ee36388",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/Agent Skills Can Be Harmful - An Empirical Study of Skill-Induced Failures in LLM Agents.pdf",
+      "current": "05_轨迹技能与记忆/Agent Skills Can Be Harmful - An Empirical Study of Skill-Induced Failures in LLM Agents.pdf",
+      "sha256": "9845511440ed3c45b8898b2fc4d0f8806d904ea28c101ff0c4aaf8c747c8e883",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/Failure makes the agent stronger Enhancing Accuracy through Structured Reflection for Reliable Tool Interactions.pdf",
+      "current": "05_轨迹技能与记忆/Failure makes the agent stronger Enhancing Accuracy through Structured Reflection for Reliable Tool Interactions.pdf",
+      "sha256": "3d05f4d93e093f9eee7adfc57473ae23b60b91968f0f41015fcaafdf337c84cf",
+      "action": "retained"
+    },
+    {
+      "original": "轨迹技能与记忆/MemGen - Weaving Generative Latent Memory for Self-Evolving Agents.pdf",
+      "current": "05_轨迹技能与记忆/MemGen - Weaving Generative Latent Memory for Self-Evolving Agents.pdf",
+      "sha256": "f4565d36adbf927d4aff8bd025606af23c94c16cbc61c1fa4730650ddc1d977e",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Self_Refine_2303.17651.pdf",
+      "current": "06_RSI基础与开放式演化/Self_Refine_2303.17651.pdf",
+      "sha256": "81e44592314d80218ad108d3490cd0b84ba5962fefd5c84819987afd77a57087",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Reflexion_2303.11366.pdf",
+      "current": "06_RSI基础与开放式演化/Reflexion_2303.11366.pdf",
+      "sha256": "6059b6f89fea9959bd3dab553fbb97756a3dfb1b15e3cbab2fbf3ab6664333bd",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/RISE_Recursive_Introspection_2407.18219.pdf",
+      "current": "06_RSI基础与开放式演化/RISE_Recursive_Introspection_2407.18219.pdf",
+      "sha256": "21870776f1d07c49d6a52a5af0b27e7161473517dc7ede7f17ec66ae1aa0d690",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Voyager_2305.16291.pdf",
+      "current": "06_RSI基础与开放式演化/Voyager_2305.16291.pdf",
+      "sha256": "769a4e33ddeeb73870849232eece49afe882c2d146362e33917ccb432ba0efb8",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Godel_Agent_2410.04444.pdf",
+      "current": "06_RSI基础与开放式演化/Godel_Agent_2410.04444.pdf",
+      "sha256": "f3e8e090d16bc53048cf9a2f20557c217ea0d52ea1d33e496f7ee1be07241a95",
+      "action": "retained"
+    },
+    {
+      "original": "RSI环境与开放式演化/DARWIN GÖDEL MACHINE OPEN-ENDED EVOLUTION OF SELF-IMPROVING AGENTS.pdf",
+      "current": "06_RSI基础与开放式演化/DARWIN GÖDEL MACHINE OPEN-ENDED EVOLUTION OF SELF-IMPROVING AGENTS.pdf",
+      "sha256": "13ff4abe0c7ad4a7dd3b4876d19a8bf940e39e70dabbf06065aa774a6c3457de",
+      "action": "retained"
+    },
+    {
+      "original": "RSI环境与开放式演化/RSI-Env - An Open-Ended Environment for Recursive Self-Improvement of Agents.pdf",
+      "current": "06_RSI基础与开放式演化/RSI-Env - An Open-Ended Environment for Recursive Self-Improvement of Agents.pdf",
+      "sha256": "5d3fcaf41558a79051b34328656bba59efb05fae93d5381e478825f1c99eb4e6",
+      "action": "retained"
+    },
+    {
+      "original": "RSI环境与开放式演化/RSI-Bench.pdf",
+      "current": "06_RSI基础与开放式演化/RSIBench-Data - Benchmarking Data-Centric Research for Recursive Self-Improvement.pdf",
+      "sha256": "dd38b798e36fc8402bd96fa40adfaaee5853d67d56f7151ee14621780175cbe6",
+      "action": "retained"
+    },
+    {
+      "original": "RSI环境与开放式演化/MetaExp - Learning to Self-Improve through Experience via Verifiable Cross-Task Environment Scaling.pdf",
+      "current": "06_RSI基础与开放式演化/MetaExp - Learning to Self-Improve through Experience via Verifiable Cross-Task Environment Scaling.pdf",
+      "sha256": "18323b15fe3a695164e5c66f9cbd9ce416b732dc8725a0cc9087d9d751601eb3",
+      "action": "retained"
+    },
+    {
+      "original": "RSI环境与开放式演化/False Frontiers - Diagnosing and Mitigating Co-Cheating in Self-Evolving Search Agents.pdf",
+      "current": "06_RSI基础与开放式演化/False Frontiers - Diagnosing and Mitigating Co-Cheating in Self-Evolving Search Agents.pdf",
+      "sha256": "fd81ca81ae03dbab9439741ce90f2f92d0ecfbebc3e5b6b3987bdb4ab9e2a819",
+      "action": "retained"
+    },
+    {
+      "original": "Harness与持久修复/Harness Annealing - Learning to Act with Less External Control.pdf",
+      "current": "07_Harness内化与权重更新/Harness Annealing - Learning to Act with Less External Control.pdf",
+      "sha256": "515136ccae913e7852daa5628b522a5f90b39cc52c78dcd544661bb5e6982f2f",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Harness_Zero_2609.24974.pdf",
+      "current": "07_Harness内化与权重更新/Harness_Zero_2609.24974.pdf",
+      "sha256": "bb3faac277820b385baeee47186f56063fa2022a015f713116ab7ad36e0d4d24",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/BaseRSI_2611.24578.pdf",
+      "current": "07_Harness内化与权重更新/BaseRSI_2611.24578.pdf",
+      "sha256": "08957f3a08baee6a7f1d5a04ec51dbf62e033fd08398e793cdf26ada5f6ad354",
+      "action": "retained"
+    },
+    {
+      "original": "持续学习视角/Self-Evolving Agents Can Repair Failures but Struggle to Generalize from Them.pdf",
+      "current": "08_泛化与持续学习/Self-Evolving Agents Can Repair Failures but Struggle to Generalize from Them.pdf",
+      "sha256": "5f8d13980860a120fb011a3e9413f5df29f070df2f2b2d0c928d67462d56450f",
+      "action": "retained"
+    },
+    {
+      "original": "持续学习视角/Are Self-Evolving Agents Continual Learners.pdf",
+      "current": "08_泛化与持续学习/Are Self-Evolving Agents Continual Learners.pdf",
+      "sha256": "29d897d6215f417fdebb532723c7117a18d60479c7961d3e5d575c0bfbb9c880",
+      "action": "retained"
+    },
+    {
+      "original": "持续学习视角/Your Agent May Misevolve - Emergent Risks in Self-Evolving LLM Agents.pdf",
+      "current": "08_泛化与持续学习/Your Agent May Misevolve - Emergent Risks in Self-Evolving LLM Agents.pdf",
+      "sha256": "a16cab4cc97f1ab360ed19e548ab12c155575b78652b79d602c583327fa8d3bb",
+      "action": "retained"
+    },
+    {
+      "original": "大综述/A Survey of Self-Evolving Agents.pdf",
+      "current": "09_综述/A Survey of Self-Evolving Agents.pdf",
+      "sha256": "c50cfd4aef9a02d7b99ad427f35ebb938ef29d7bf9ebe2ceea6c0773c801c948",
+      "action": "retained"
+    },
+    {
+      "original": "多语言与语言机制/How do large language models handle multilingualism.pdf",
+      "current": "10_多语言与语言机制/How do large language models handle multilingualism.pdf",
+      "sha256": "1f06fab03e4e58f0651acac5a02163d39c8994c4343a1a304680f3af5b48bb2a",
+      "action": "retained"
+    },
+    {
+      "original": "多语言与语言机制/Le和Li - 2026 - CRANE Causal relevance analysis of language-specific neurons in multilingual large language models.pdf",
+      "current": "10_多语言与语言机制/Le和Li - 2026 - CRANE Causal relevance analysis of language-specific neurons in multilingual large language models.pdf",
+      "sha256": "2766b44de90768b0eb6b88c855d0a8be586fc1d10c4c7265c20a94a14d0d1505",
+      "action": "retained"
+    },
+    {
+      "original": "多语言与语言机制/MAPO_ Advancing Multilingual Reasoning__through Multilingual-Alignment-as-Preference Optimization.pdf",
+      "current": "10_多语言与语言机制/MAPO_ Advancing Multilingual Reasoning__through Multilingual-Alignment-as-Preference Optimization.pdf",
+      "sha256": "a67d928cc3d7db8c2c7a1290e1f178946c6e2e7d7ce3bff6fc4a2b9471ba2694",
+      "action": "retained"
+    },
+    {
+      "original": "多语言与语言机制/kean-et-al-2026-evidence-from-formal-logical-reasoning-reveals-that-the-language-of-thought-is-not-natural-language.pdf",
+      "current": "10_多语言与语言机制/kean-et-al-2026-evidence-from-formal-logical-reasoning-reveals-that-the-language-of-thought-is-not-natural-language.pdf",
+      "sha256": "93105d10422b4ee2391bc1055d29bf20b2fdaa4d57856a91ad351d7070b957b6",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/Agent_RSI方法实现.pdf",
+      "current": "00_研究方案/Agent_RSI方法实现.pdf",
+      "sha256": "4b768bdeb78d88e7788965dc8722fb1b3bc8588c3411210450c503fe7cfc7f40",
+      "action": "retained"
+    },
+    {
+      "original": "研究方案/Agent_RSI方法实现.docx",
+      "current": "00_研究方案/Agent_RSI方法实现.docx",
+      "sha256": "c9aa518e1f1d5452c1d084cbd74d8f57febf9d4bdec48bee411460e6ae7eaabf",
+      "action": "retained"
+    }
+  ],
+  "archived": [
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/GEPA_Reflective_Prompt_Evolution_2507.19457.pdf",
+      "backup": "移出副本/研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/GEPA_Reflective_Prompt_Evolution_2507.19457.pdf",
+      "sha256": "ab3a5139bac83f192ad67529368d77b84b0d807e95a8e4fd0daa8d45fd046bec",
+      "kind": "byte-identical",
+      "retained": "01_Harness与持久修复/GEPA - Reflective Prompt Evolution Can Outperform Reinforcement Learning.pdf"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Darwin_Godel_Machine_2505.22954.pdf",
+      "backup": "移出副本/研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/Darwin_Godel_Machine_2505.22954.pdf",
+      "sha256": "13ff4abe0c7ad4a7dd3b4876d19a8bf940e39e70dabbf06065aa774a6c3457de",
+      "kind": "byte-identical",
+      "retained": "06_RSI基础与开放式演化/DARWIN GÖDEL MACHINE OPEN-ENDED EVOLUTION OF SELF-IMPROVING AGENTS.pdf"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/03_因果机制解释/Activation_Patching_Best_Practices_2309.16042.pdf",
+      "backup": "移出副本/研究方案/相关论文_Agent_RSI/03_因果机制解释/Activation_Patching_Best_Practices_2309.16042.pdf",
+      "sha256": "8ba9f928e321ad2f319bf0ac62ae582d8a70befbe88d0f85773302d64252d396",
+      "kind": "byte-identical",
+      "retained": "03_内部状态与因果机制/Towards Best Practices of Activation Patching in Language Models - Metrics and Methods.pdf"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/ReasoningBank_2509.25140.pdf",
+      "backup": "移出副本/研究方案/相关论文_Agent_RSI/01_RSI_Agent自我改进/ReasoningBank_2509.25140.pdf",
+      "sha256": "d9e08c61ab714304a6a88e014f552597d9ac654c4cb23dc63a5d53248715da13",
+      "kind": "byte-identical",
+      "retained": "05_轨迹技能与记忆/ReasoningBank - Scaling Agent Self-Evolving with Reasoning Memory.pdf"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/02_内部状态与反思忠实性/State_over_Tokens_2512.12777.pdf",
+      "backup": "移出副本/研究方案/相关论文_Agent_RSI/02_内部状态与反思忠实性/State_over_Tokens_2512.12777.pdf",
+      "sha256": "084293e060ddd07180fa07f62074cbfb32d102c11c9ba256714cc40f164ce2e6",
+      "kind": "earlier-preprint",
+      "retained": "03_内部状态与因果机制/State over Tokens - Characterizing the Role of Reasoning Tokens in Large Language Models.pdf"
+    },
+    {
+      "original": "失败归因与表示学习/My FAULT - OpenReview annotated version.pdf",
+      "backup": "移出副本/失败归因与表示学习/My FAULT - OpenReview annotated version.pdf",
+      "sha256": "3c9af9be56635db7edc6fb6dda1e075ddaed62152c2b59b3c2489513e35ea93d",
+      "kind": "alternate-annotated-version",
+      "retained": "02_失败归因与信用分配/My Fault - Self-Diagnosis as Credit Assignment in Self-Evolving Agentic Reinforcement Learning.pdf"
+    },
+    {
+      "original": "精读论文分类.md",
+      "backup": "旧索引/精读论文分类.md",
+      "sha256": "ea75beaf4a4ef68717926cbbb9e09c063ae85ff27a51b2e50b43a507f9098374",
+      "kind": "obsolete-index"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/README_论文分类与方案映射.txt",
+      "backup": "旧索引/研究方案/相关论文_Agent_RSI/README_论文分类与方案映射.txt",
+      "sha256": "a1489cec34bf20b1239f43abdd8ee0e42bb494bfb82e68e6e43da9710619de98",
+      "kind": "obsolete-index"
+    },
+    {
+      "original": "研究方案/相关论文_Agent_RSI/论文清单.csv",
+      "backup": "旧索引/研究方案/相关论文_Agent_RSI/论文清单.csv",
+      "sha256": "613af03cf34549e92a8f360e1e5b81e2c572125816627c90e567eb0aadb63dc9",
+      "kind": "obsolete-index"
+    }
+  ],
+  "notes": [
+    "Four identical copies and two alternate versions moved outside repository, not irreversibly deleted.",
+    "State over Tokens: published version retained. My FAULT: clean named-author version retained; not asserted newest.",
+    "Old indexes and pre-edit guide/project map preserved in backup.",
+    "65 research papers exclude own proposal. Root tmp extraction files unchanged."
+  ]
+}

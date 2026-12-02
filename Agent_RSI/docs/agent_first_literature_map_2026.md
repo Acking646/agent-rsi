@@ -21,7 +21,7 @@ Probe、SAE、activation patching 和 steering 用于解释这条 Agent 链中�
 
 ### Who and When Pro
 
-本地目录：`agent论文/失败归因与表示学习`
+本地目录：`agent论文/02_失败归因与信用分配`
 
 这项工作提供大规模 Agent 失败归因基准，检验模型能否定位责任 Agent 和关键步骤。适合作为失败归因任务、人工标签和困难样本来源。
 
@@ -34,7 +34,7 @@ Probe、SAE、activation patching 和 steering 用于解释这条 Agent 链中�
 
 ### Executable Prefix Values for Locating Agent Failures
 
-本地目录：`agent论文/失败归因与表示学习`
+本地目录：`agent论文/02_失败归因与信用分配`
 
 该方法从失败轨迹的中间状态重启 Agent，估计每个前缀继续成功的概率，并识别 point of no return。它把“第一处看起来错误”改造成可执行反事实标签。
 
@@ -47,7 +47,7 @@ Probe、SAE、activation patching 和 steering 用于解释这条 Agent 链中�
 
 ### Why Do Multi Agent LLM Systems Fail MAST
 
-本地目录：`agent论文/失败归因与表示学习`
+本地目录：`agent论文/02_失败归因与信用分配`
 
 MAST 提供多 Agent 系统失败分类和真实失败轨迹。它适合把当前单 Agent 真实任务系统扩展到多 Agent 失败轨迹，使研究覆盖规范理解、Agent 间不一致、协调失败和验证失败。
 
@@ -62,7 +62,7 @@ MAST 提供多 Agent 系统失败分类和真实失败轨迹。它适合把当�
 
 ### SkillForge
 
-本地目录：`agent论文/轨迹技能与记忆`
+本地目录：`agent论文/05_轨迹技能与记忆`
 
 SkillForge 对同一任务的成功和失败执行进行配对，提炼造成结果差异的关键程序性选择。这种数据结构比任意跨任务 donor 更适合内部机制研究，因为任务目标和环境基本保持不变。
 
@@ -76,7 +76,7 @@ SkillForge 对同一任务的成功和失败执行进行配对，提炼造成结
 
 ### SKILLREVISE
 
-本地目录：`agent论文/轨迹技能与记忆`
+本地目录：`agent论文/05_轨迹技能与记忆`
 
 SkillRevise 从执行证据诊断初始 Skill 的缺陷，检索修复原则，执行锚定编辑并重跑候选。它为“内部诊断状态到实际 Skill 修改”提供了完整外部闭环。
 
@@ -89,7 +89,7 @@ SkillRevise 从执行证据诊断初始 Skill 的缺陷，检索修复原则，�
 
 ### When Not to Imitate
 
-本地目录：`agent论文/轨迹技能与记忆`
+本地目录：`agent论文/05_轨迹技能与记忆`
 
 Boundary Aware Skill Memory 为 Skill 增加适用条件、禁止条件和失败修复条件。它表明成功经验不是无条件可复用规则。
 
@@ -102,7 +102,7 @@ Boundary Aware Skill Memory 为 Skill 增加适用条件、禁止条件和失败
 
 ### Agent Skills Can Be Harmful
 
-本地目录：`agent论文/轨迹技能与记忆`
+本地目录：`agent论文/05_轨迹技能与记忆`
 
 该工作对同一任务比较 Skill 引导、无 Skill 和语义匹配 Skill 运行，将退化归因到具体 Skill。它提供了比“有记忆优于无记忆”更干净的差分设计。
 
@@ -115,7 +115,7 @@ Boundary Aware Skill Memory 为 Skill 增加适用条件、禁止条件和失败
 
 ### ReasoningBank
 
-本地目录：`agent论文/轨迹技能与记忆`
+本地目录：`agent论文/05_轨迹技能与记忆`
 
 ReasoningBank 从成功和失败经历中蒸馏可检索的推理策略，是外部推理记忆路线的重要行为基线。
 
@@ -130,7 +130,7 @@ ReasoningBank 从成功和失败经历中蒸馏可检索的推理策略，是外
 
 ### Harness Updating Is Not Harness Benefit
 
-本地目录：`agent论文/Harness与持久修复`
+本地目录：`agent论文/01_Harness与持久修复`
 
 该工作将两种能力分开：生成有用 Harness 更新的能力，以及任务 Agent 调用并遵循更新的能力。弱模型可能生成看似合理的更新，却无法在执行中激活或遵循它们。
 
@@ -143,7 +143,7 @@ ReasoningBank 从成功和失败经历中蒸馏可检索的推理策略，是外
 
 ### AEL Evolving Agent Harness in Open Ended Environments
 
-本地目录：`agent论文/Harness与持久修复`
+本地目录：`agent论文/01_Harness与持久修复`
 
 AEL 使用快时间尺度 bandit 逐回合选择记忆检索策略，并在慢时间尺度通过 diagnose before prescribe 的反思生成新策略。其机制实验表明，只有环境状态要求不同检索行为时，反思更新才产生收益。
 
@@ -156,7 +156,7 @@ AEL 使用快时间尺度 bandit 逐回合选择记忆检索策略，并在慢�
 
 ### Living Harness
 
-本地目录：`agent论文/Harness与持久修复`
+本地目录：`agent论文/01_Harness与持久修复`
 
 Living Harness 将每条完成轨迹和评价信号转换成 episodic memory 与 state graph，使失败模式、触发条件、恢复动作和转换规则在后续任务中持续积累。
 
