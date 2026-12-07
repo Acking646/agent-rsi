@@ -16,7 +16,7 @@ from rsi.adapters.harbor_records import from_trial_result, with_diagnosis
 from rsi.datasets import (
     SelectedTask,
     modularrsi_paper_tasks,
-    modularrsi_splits,
+    modularrsi_pilot_tasks,
     selection_digest,
 )
 from rsi.evolution.version_store import GateDecision, VersionStore
@@ -285,7 +285,7 @@ def _paired_gate(
         and same_non_regress
     )
     reason = (
-        "dev gain and regression gate passed"
+        "support gain and regression gate passed"
         if accepted
         else "candidate failed paired validation gate"
     )
@@ -300,9 +300,9 @@ def _paired_gate(
 
 
 async def pilot(args, config):
-    tasks = modularrsi_splits(args.dataset_root, args.domain, int(config["seed"]))[
-        "pilot"
-    ][: args.max_tasks or None]
+    tasks = modularrsi_pilot_tasks(
+        args.dataset_root, args.domain, int(config["seed"]), args.max_tasks or 30
+    )
     runner = FormalRunner(config, args.out)
     harness = HarnessSpec.baseline()
     records = await runner.run_tasks(
@@ -312,19 +312,10 @@ async def pilot(args, config):
 
 
 async def evolve(args, config):
-    paper_protocol = config.get("protocol") == "modularrsi-paper-v1"
-    if paper_protocol:
-        evolution_tasks = modularrsi_paper_tasks(
-            args.dataset_root, args.domain, int(config.get("task_seed", 0))
-        )
-        evolve_tasks = evolution_tasks[: args.max_evolve_tasks or None]
-        dev_tasks = []
-    else:
-        splits = modularrsi_splits(args.dataset_root, args.domain, int(config["seed"]))
-        evolve_tasks, dev_tasks = (
-            splits["evolve"][: args.max_evolve_tasks or None],
-            splits["dev"][: args.max_dev_tasks or None],
-        )
+    evolution_tasks = modularrsi_paper_tasks(
+        args.dataset_root, args.domain, int(config.get("task_seed", 0))
+    )
+    evolve_tasks = evolution_tasks[: args.max_evolve_tasks or None]
     runner = FormalRunner(config, args.out)
     store, compiler = VersionStore(args.out / "lineage"), HarnessCompiler()
     active = store.initialize(HarnessSpec.baseline())
@@ -335,39 +326,33 @@ async def evolve(args, config):
             evolve_tasks, active, prefix + "/parent-evolve", rollouts
         )
         unique = {}
-        batch_size = int(
-            config.get("evolution_dataset", {}).get("batch_size", 10)
-            if paper_protocol
-            else len(parent_evolve) or 1
-        )
+        batch_size = int(config.get("evolution_dataset", {}).get("batch_size", 10))
         for batch_index in range(0, len(parent_evolve), batch_size):
             batch = parent_evolve[batch_index : batch_index + batch_size]
             for record, proposal in runner.diagnose(
-                batch, active, prefix + f"/diagnosis/batch-{batch_index // batch_size:02d}"
+                batch,
+                active,
+                prefix + f"/diagnosis/batch-{batch_index // batch_size:02d}",
             ):
                 unique.setdefault(proposal.proposal_id, (record, proposal))
         candidates = list(unique.values())
-        if paper_protocol and args.locked_module:
+        if args.locked_module:
             candidates = [
-                item for item in candidates
+                item
+                for item in candidates
                 if item[1].target_module.value == args.locked_module
             ]
         candidates = candidates[: args.candidates]
         if not candidates:
             break
 
-        # The paper/GitHub protocol uses the 120-task train split directly and
-        # validates on the same fixed batch, rather than our optional 80/20/20
-        # internal gate.  The upstream launcher uses reflect_every=10.
-        if paper_protocol:
-            validation_tasks = evolve_tasks[: args.validation_tasks]
-            parent_validation = await runner.run_tasks(
-                validation_tasks, active, prefix + "/parent-validation", rollouts
-            )
-        else:
-            parent_validation = await runner.run_tasks(
-                dev_tasks, active, prefix + "/parent-dev", rollouts
-            )
+        # All 120 manifest-train tasks participate in evolution. Candidate
+        # selection uses a fixed support batch from that set, not a withheld
+        # 80/20/20 development or test partition.
+        validation_tasks = evolve_tasks[: args.validation_tasks]
+        parent_validation = await runner.run_tasks(
+            validation_tasks, active, prefix + "/parent-validation", rollouts
+        )
 
         evaluated = []
         for index, (source_record, proposal) in enumerate(candidates):
@@ -397,7 +382,7 @@ async def evolve(args, config):
                 rollouts,
             )
             candidate_validation = await runner.run_tasks(
-                validation_tasks if paper_protocol else dev_tasks,
+                validation_tasks,
                 compiled.child,
                 prefix + f"/candidate-{index:02d}-validation",
                 rollouts,
@@ -443,64 +428,61 @@ async def evolve(args, config):
         if not decision.accepted:
             break
 
-    if not paper_protocol:
-        await runner.run_tasks(
-            splits["heldout"][: args.max_heldout_tasks or None],
-            active,
-            "frozen-internal-heldout",
-            rollouts,
-        )
-
 
 async def text_reflection_baseline(args, config):
     from rsi.baselines.text_reflection import run_text_reflection
 
-    tasks = modularrsi_splits(args.dataset_root, args.domain, int(config["seed"]))[
-        "pilot"
-    ][: args.max_tasks or None]
+    tasks = modularrsi_paper_tasks(
+        args.dataset_root, args.domain, int(config.get("task_seed", 0))
+    )[: args.max_tasks or None]
     runner = FormalRunner(config, args.out)
     await run_text_reflection(
         runner,
         tasks,
-        rollouts=args.rollouts or 1,
+        rollouts=args.rollouts or int(config["agent"]["rollouts_per_task"]),
     )
 
 
 def gepa_baseline(args, config):
     from rsi.baselines.gepa import run_gepa
 
-    splits = modularrsi_splits(args.dataset_root, args.domain, int(config["seed"]))
+    tasks = modularrsi_paper_tasks(
+        args.dataset_root, args.domain, int(config.get("task_seed", 0))
+    )[: args.max_evolve_tasks or None]
     runner = FormalRunner(config, args.out)
     run_gepa(
         runner,
-        splits["evolve"][: args.max_evolve_tasks or None],
-        splits["dev"][: args.max_dev_tasks or None],
-        splits["heldout"][: args.max_heldout_tasks or None],
+        tasks,
+        tasks[: args.validation_tasks],
         max_metric_calls=args.max_metric_calls,
         reflection_minibatch_size=args.reflection_minibatch_size,
-        rollouts=args.rollouts or 1,
+        rollouts=args.rollouts or int(config["agent"]["rollouts_per_task"]),
     )
 
 
 def autosaddler_baseline(args, config):
     from rsi.baselines.autosaddler import run_autosaddler
 
-    splits = modularrsi_splits(args.dataset_root, args.domain, int(config["seed"]))
+    tasks = modularrsi_paper_tasks(
+        args.dataset_root, args.domain, int(config.get("task_seed", 0))
+    )[: args.max_evolve_tasks or None]
     runner = FormalRunner(config, args.out)
     run_autosaddler(
         runner,
-        splits["evolve"][: args.max_evolve_tasks or None],
-        splits["dev"][: args.max_dev_tasks or None],
-        splits["heldout"][: args.max_heldout_tasks or None],
+        tasks,
+        tasks[: args.validation_tasks],
         max_rollouts=args.max_rollouts,
         max_iterations=args.max_iterations,
         batch_size=args.batch_size,
-        rollouts=args.rollouts or 1,
+        rollouts=args.rollouts or int(config["agent"]["rollouts_per_task"]),
     )
+
 
 def parse_args():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", type=Path, default=Path("configs/real_pilot.json"))
+    parser.add_argument(
+        "--config", type=Path, default=Path("configs/formal_study.json")
+    )
     sub = parser.add_subparsers(dest="command", required=True)
     for name in ("pilot", "evolve", "text-reflection", "gepa", "autosaddler"):
         p = sub.add_parser(name)
@@ -512,12 +494,10 @@ def parse_args():
             p.add_argument("--max-tasks", type=int)
         else:
             p.add_argument("--max-evolve-tasks", type=int)
-            p.add_argument("--max-dev-tasks", type=int)
-            p.add_argument("--max-heldout-tasks", type=int)
+            p.add_argument("--validation-tasks", type=int, default=10)
         if name == "evolve":
             p.add_argument("--generations", type=int, default=3)
             p.add_argument("--candidates", type=int, default=3)
-            p.add_argument("--validation-tasks", type=int, default=10)
             p.add_argument(
                 "--locked-module",
                 choices=(

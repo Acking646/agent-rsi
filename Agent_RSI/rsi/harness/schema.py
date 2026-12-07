@@ -69,6 +69,46 @@ class HarnessSpec:
         return cls("h0", None, modules)
 
     @classmethod
+    def alfworld_baseline(cls) -> HarnessSpec:
+        """Five-module baseline for text-only ALFWorld interactions."""
+        modules = {
+            HarnessModule.AGENT_LOOP: HarnessModuleConfig(
+                (
+                    "Work in a linear observe-think-act loop.",
+                    "Track the goal, current location, inventory, and remaining subgoals.",
+                ),
+                {"max_steps": 30, "retry_limit": 2},
+            ),
+            HarnessModule.TOOL_USE: HarnessModuleConfig(
+                (
+                    "Choose exactly one action from the supplied admissible-action list.",
+                    "Prefer information-gathering actions when the required object location is unknown.",
+                ),
+                {"tool": "alfworld_action"},
+            ),
+            HarnessModule.OBSERVATION_MANAGEMENT: HarnessModuleConfig(
+                (
+                    "Preserve object locations, state changes, inventory, and action failures.",
+                ),
+                {"max_chars": 8000, "head_fraction": 0.35},
+            ),
+            HarnessModule.CONTEXT_MANAGEMENT: HarnessModuleConfig(
+                (
+                    "Retain the task goal, completed subgoals, failed actions, and latest observation.",
+                ),
+                {"max_step_messages": 24, "summary_chars": 5000},
+            ),
+            HarnessModule.COMPLETION_DETECTION: HarnessModuleConfig(
+                (
+                    "Treat the environment's won signal as the only success criterion.",
+                    "Do not stop merely because an action appeared plausible.",
+                ),
+                {"required_consecutive": 1, "require_environment_win": True},
+            ),
+        }
+        return cls("alfworld-h0", None, modules)
+
+    @classmethod
     def from_dict(cls, value: dict[str, Any]) -> HarnessSpec:
         raw_modules = value.get("modules", value)
         modules: dict[HarnessModule, HarnessModuleConfig] = {}

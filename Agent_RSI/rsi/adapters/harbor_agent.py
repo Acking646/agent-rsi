@@ -5,14 +5,22 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from pathlib import Path
 from typing import Any
 
 import numpy as np
-from harbor.agents.base import BaseAgent
-from harbor.environments.base import BaseEnvironment
-from harbor.models.agent.context import AgentContext
+
+try:
+    from harbor.agents.base import BaseAgent
+    from harbor.environments.base import BaseEnvironment
+    from harbor.models.agent.context import AgentContext
+except ModuleNotFoundError:  # Harbor is optional for container-free ALFWorld runs.
+    class BaseAgent:  # type: ignore[no-redef]
+        pass
+
+    BaseEnvironment = Any  # type: ignore[misc,assignment]
+    AgentContext = Any  # type: ignore[misc,assignment]
 
 from rsi.contracts import HarnessModule
 from rsi.harness.compiler import StructuredUpdate
@@ -141,6 +149,7 @@ class InstrumentedModel:
         seed: int,
         max_saved_tokens: int = 8,
         capture_all_tokens: bool = False,
+        record_activations: bool = True,
     ) -> dict[str, Any]:
         torch = self.torch
         torch.manual_seed(seed)
@@ -155,7 +164,8 @@ class InstrumentedModel:
         }
         if temperature > 0:
             generation.update({"temperature": temperature, "top_p": top_p})
-        with self._record() as captured, torch.inference_mode():
+        capture_context = self._record() if record_activations else nullcontext({})
+        with capture_context as captured, torch.inference_mode():
             sequences = self.model.generate(
                 input_ids=input_ids,
                 attention_mask=attention_mask,
@@ -164,24 +174,6 @@ class InstrumentedModel:
         new_ids = sequences[0, input_ids.shape[1] :]
         new_id_values = new_ids.detach().cpu().tolist()
         text = self.tokenizer.decode(new_id_values, skip_special_tokens=True)
-        output_path = output_path.resolve()
-        output_path.parent.mkdir(parents=True, exist_ok=True)
-        arrays: dict[str, np.ndarray] = {}
-        activation_length = None
-        for (layer, component), chunks in captured.items():
-            matrix = np.concatenate(chunks, axis=0) if chunks else np.empty((0, 0))
-            arrays[f"l{layer}_{component}"] = matrix.astype(np.float16, copy=False)
-            activation_length = (
-                len(matrix)
-                if activation_length is None
-                else min(activation_length, len(matrix))
-            )
-        all_ids = sequences[0].detach().cpu().numpy()
-        start = int(input_ids.shape[1]) - 1
-        if activation_length is None or activation_length < 1:
-            raise RuntimeError("No activation was captured during generation")
-        all_ids = all_ids[start : start + activation_length]
-        arrays = {key: value[:activation_length] for key, value in arrays.items()}
         field_prefix_positions = {}
         for field in (
             "reflection",
@@ -207,42 +199,70 @@ class InstrumentedModel:
                 else:
                     high = middle - 1
             field_prefix_positions[field] = low
-        if not capture_all_tokens:
-            keep = {0}
-            keep.update(
-                int(index)
-                for index in field_prefix_positions.values()
-                if 0 <= int(index) < len(all_ids)
+        activation_file = None
+        if record_activations:
+            output_path = output_path.resolve()
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            arrays: dict[str, np.ndarray] = {}
+            activation_length = None
+            for (layer, component), chunks in captured.items():
+                matrix = (
+                    np.concatenate(chunks, axis=0) if chunks else np.empty((0, 0))
+                )
+                arrays[f"l{layer}_{component}"] = matrix.astype(
+                    np.float16, copy=False
+                )
+                activation_length = (
+                    len(matrix)
+                    if activation_length is None
+                    else min(activation_length, len(matrix))
+                )
+            all_ids = sequences[0].detach().cpu().numpy()
+            start = int(input_ids.shape[1]) - 1
+            if activation_length is None or activation_length < 1:
+                raise RuntimeError("No activation was captured during generation")
+            all_ids = all_ids[start : start + activation_length]
+            arrays = {
+                key: value[:activation_length] for key, value in arrays.items()
+            }
+            if not capture_all_tokens:
+                keep = {0}
+                keep.update(
+                    int(index)
+                    for index in field_prefix_positions.values()
+                    if 0 <= int(index) < len(all_ids)
+                )
+                if max_saved_tokens > 0:
+                    required = set(keep)
+                    extras = [
+                        index for index in range(len(all_ids)) if index not in required
+                    ][: max(0, max_saved_tokens - len(required))]
+                    keep = required | set(extras)
+                selected = np.asarray(sorted(keep), dtype=np.int64)
+                arrays = {key: value[selected] for key, value in arrays.items()}
+                all_ids = all_ids[selected]
+                token_positions = np.arange(
+                    start, start + activation_length, dtype=np.int32
+                )[selected]
+            else:
+                selected = np.arange(len(all_ids), dtype=np.int64)
+                token_positions = np.arange(
+                    start, start + len(all_ids), dtype=np.int32
+                )
+            np.savez_compressed(
+                output_path,
+                token_ids=all_ids,
+                activation_token_positions=token_positions,
+                input_tokens=np.asarray([input_ids.shape[1]], dtype=np.int32),
+                saved_token_indices=selected.astype(np.int32),
+                **arrays,
             )
-            if max_saved_tokens > 0:
-                # Never discard a required proposal field merely to satisfy
-                # the soft budget; fill remaining slots with early positions.
-                required = set(keep)
-                extras = [
-                    index for index in range(len(all_ids))
-                    if index not in required
-                ][: max(0, max_saved_tokens - len(required))]
-                keep = required | set(extras)
-            selected = np.asarray(sorted(keep), dtype=np.int64)
-            arrays = {key: value[selected] for key, value in arrays.items()}
-            all_ids = all_ids[selected]
-            token_positions = np.arange(start, start + activation_length, dtype=np.int32)[selected]
-        else:
-            selected = np.arange(len(all_ids), dtype=np.int64)
-            token_positions = np.arange(start, start + len(all_ids), dtype=np.int32)
-        np.savez_compressed(
-            output_path,
-            token_ids=all_ids,
-            activation_token_positions=token_positions,
-            input_tokens=np.asarray([input_ids.shape[1]], dtype=np.int32),
-            saved_token_indices=selected.astype(np.int32),
-            **arrays,
-        )
+            activation_file = str(output_path)
         return {
             "text": text,
             "input_tokens": int(input_ids.shape[1]),
             "output_tokens": len(new_ids),
-            "activation_file": str(output_path),
+            "activation_file": activation_file,
             "field_prefix_positions": field_prefix_positions,
             "model_revision": self.revision,
         }

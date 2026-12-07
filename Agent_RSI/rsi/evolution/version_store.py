@@ -20,7 +20,7 @@ class GateDecision:
     regression_rate: float
     reason: str
     same_batch_score: float | None = None
-    heldout_score: float | None = None
+    support_score: float | None = None
 
 
 class VersionStore:

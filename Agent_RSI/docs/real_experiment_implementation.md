@@ -1,10 +1,12 @@
 # Agent RSI 真实实验实施方案
 
+> **执行状态（2026-12-04）：** 本文以下 Harbor/Terminal-Bench/SWE-bench 方案需要容器权限，当前账号暂时不能执行。当前实际主线已切换为无需容器的 ALFWorld 文本实验，见 [`alfworld_container_free_protocol.md`](alfworld_container_free_protocol.md)。两条路线的结果不能混报；在恢复容器权限前，软件工程 benchmark 只视为待完成的外部验证。
+
 ## 结论
 
 真实实验不从 InterCode 开始扩展为正式数据集。InterCode 只用于验证环境适配器、轨迹记录和奖励读取是否工作。主实验使用 `IQuestLab/ModularRSI_2000_Instances`，原因是它提供 1000 个终端任务和 1000 个软件工程任务，每个任务都采用 Harbor 本地任务格式，包含环境、指令、测试与参考解法，并且论文使用的 Harness 正好分成 Agent Loop、Tool Use、Observation Management、Context Management 和 Task Completion Detection 五个模块。
 
-正式评测使用 Terminal-Bench 2.1 和 SWE-bench Verified。Terminal-Bench 由 Harbor 执行和评分；SWE-bench 使用官方 `swebench` CLI 和 Docker evaluator。不要自行重新实现这两个 evaluator。
+正式评测使用 Terminal-Bench 2.0 和 SWE-bench Verified。Terminal-Bench 由 Harbor 执行和评分；SWE-bench 使用官方 `swebench` CLI 和 Docker evaluator。不要自行重新实现这两个 evaluator。
 
 ## 研究对象
 
@@ -24,13 +26,11 @@ instruction
 
 需要自行实现一个 Harbor `BaseAgent` 适配器，使模型推理运行在容器外，shell 动作在任务容器内执行。不要修改 Harbor verifier，也不要让 Agent 访问 `tests/`、`solution/`、参考补丁或验证日志。
 
-## 数据集与固定划分
+## 数据集与正式协议
 
 ### Pilot
 
-使用 ModularRSI terminal domain 中官方标记为 `train` 的 120 个任务。按任务类别分层，并用种子 2026 固定抽取 30 个任务。每个任务在相同 H0 下运行 4 个随机种子。
-
-Pilot 只回答：
+Pilot 从 ModularRSI terminal domain 的 120 个 manifest-train 任务中按种子 2026 固定取前 30 个，每题运行 4 个 rollout。它只是全量协议的确定性 smoke 子集，不定义正式 train/dev/test 角色。Pilot 只回答：
 
 1. Harbor 适配器能否运行任务并读取 reward；
 2. 激活能否按模型调用、Agent step 和反思 Token 对齐；
@@ -39,47 +39,28 @@ Pilot 只回答：
 
 Pilot 结果不得作为论文最终性能结果。
 
-### Main mechanism split
+### ModularRSI evolution
 
-对 terminal domain 的 120 个 train 任务按类别分层，固定划分为：
+Terminal 和 software-engineering 两个 domain 分别使用各自 manifest 中全部 120 个 `train` 任务，不再切成 80/20/20。正式设置固定为：
 
-- mechanism train: 80 tasks；
-- mechanism dev: 20 tasks；
-- mechanism test: 20 tasks。
+- `task_seed=0`，固定任务顺序；
+- 3 个 evolution epoch；
+- batch size 10；
+- 每题 3 次 attempt；
+- 每 10 个任务触发一次反思/候选更新；
+- 候选在原失败任务和固定的 10-task support batch 上配对验证。
 
-每个任务生成 5 个 rollout。Probe 只在 train 拟合，在 dev 选择层、Token 位置、正则强度和 intervention site，在 test 只报告一次。
+Support batch 来自同一组 120 个 paper-train 任务，只用于候选选择和防回退，不是独立 dev 集，也不能被报告为 held-out 泛化结果。全部 120 题都参与 evolution；演化阶段不生成内部 held-out 分数。
 
-同任务 rollout 分组为：
+Terminal 与 SWE domain 分别演化，不把两个 domain 混为一个随机 split。冻结后可以做交叉域迁移诊断，但正式泛化结论来自外部 benchmark。
 
-- contrastive: 同时存在成功和失败；
-- negative: 全部失败；
-- positive: 全部成功；
-- unstable: reward 或环境状态不一致，需要排除或单独报告。
+### 机制分析
 
-机制主分析使用 contrastive 组，但必须在全部任务上报告覆盖率，避免只选择容易产生正结果的任务。
-
-### Harness evolution split
-
-Harness 更新使用同一组 120 个任务，但角色固定：
-
-- evolve: 80 tasks；
-- dev gate: 20 tasks；
-- internal held-out: 20 tasks。
-
-任何候选更新只能使用 evolve 轨迹提出。候选先在触发它的 mini-batch 上重跑，再在 dev gate 上决定接受或拒绝。internal held-out 不参与候选生成、层选择、阈值选择或版本选择。
-
-### Cross-domain replication
-
-在 software-engineering domain 上使用相同的 80/20/20 协议复核。不要把 terminal 和 SWE 任务随机混在一个 split 中。分别演化后做交叉迁移：
-
-```text
-terminal-evolved harness -> SWE held-out
-SWE-evolved harness      -> terminal held-out
-```
+H0 激活和失败诊断先在全部 120 个 paper-train 任务上一次性采集。随后按 task ID 做确定性的五折交叉验证：每轮 3 折训练、1 折选择层和站点、1 折测试，并轮换到每个有失败诊断样本的任务恰好作为一次测试任务。该折分只服务于 Probe 的无泄漏评估，不改变 evolution 数据协议。
 
 ### Final external evaluation
 
-1. Terminal-Bench 2.1：完整任务集，Harbor 官方 verifier。
+1. Terminal-Bench 2.0：完整任务集，Harbor 官方 verifier。
 2. SWE-bench Verified：开发期间使用预注册的 100-task repository-stratified subset，最终结果运行完整 500 tasks。
 3. 可选：SWE-bench Multilingual，用于检查 Harness 是否只适配 Python repository。
 
@@ -90,7 +71,7 @@ SWE-bench Verified 公开任务可能存在模型记忆和 benchmark 过拟合�
 | 目的 | 采用工具 | 是否自行实现 |
 |---|---|---|
 | ModularRSI task 执行 | Harbor | 复用 |
-| Terminal-Bench 2.1 | Harbor | 复用 |
+| Terminal-Bench 2.0 | Harbor | 复用 |
 | SWE-bench 生成轨迹 | mini-SWE-agent loop 或 Harbor mini-swe-agent adapter | 复用并加 Hook |
 | SWE-bench 最终评分 | 官方 `swebench eval` | 复用 |
 | GEPA | 官方 `gepa` 的 `GEPAAdapter` | 写项目适配器 |
@@ -156,7 +137,7 @@ scope
 - 激活文件路径及层、组件、dtype、shape；
 - failure label、root cause、target module、operator；
 - proposal、candidate diff、accepted diff；
-- same-batch、dev、held-out 结果；
+- same-batch、support 和外部评测结果；
 - parent version、child version 和回滚记录。
 
 激活不要直接写入 JSONL。JSONL 保存索引，激活使用分片 `safetensors` 或 `npz`，并按 run/task/rollout/model-call 组织。
@@ -187,7 +168,7 @@ GEPA 只优化文本组件，不访问隐藏激活。
 
 优先复用 AutoSaddler V2 的事件存储、候选版本、恢复与 EvoDAG。需要编写 scenario plugin，把 ModularRSI task、Harbor evaluator 和五模块 Harness 交给 AutoSaddler。若官方 V2 当时仍没有 Terminal-Bench 插件，再实现兼容的最小 plugin，不复制整个优化器。
 
-该基线执行：mini-batch diagnosis、structured patch、same-batch verification、dev gate、reflection 和 EvoDAG evolution。它不访问隐藏激活。
+该基线执行：mini-batch diagnosis、structured patch、same-batch verification、固定 support evaluation、reflection 和 EvoDAG evolution。它不访问隐藏激活。
 
 ### Ours
 
@@ -197,7 +178,7 @@ GEPA 只优化文本组件，不访问隐藏激活。
 - causal site；
 - patch/ablation/steering 后的 update distribution。
 
-最终候选仍必须通过相同 same-batch 和 dev gate。
+最终候选仍必须通过相同 same-batch 和固定 support gate。
 
 ## 机制基线
 
@@ -227,7 +208,7 @@ GEPA 只优化文本组件，不访问隐藏激活。
 ### Harness 指标
 
 - same-task repair rate；
-- evolve/dev/internal-held-out pass rate；
+- paper-train accuracy、support score 和 external pass rate；
 - external Pass@1 或 resolved rate；
 - regression rate；
 - retained-success rate；
@@ -241,7 +222,7 @@ GEPA 只优化文本组件，不访问隐藏激活。
 - 同任务二元成功差异使用 McNemar 检验；
 - 连续 causal effect 使用以 task 为 cluster 的 bootstrap 或 permutation test；
 - Harness evolution 至少运行 3 个独立 seed；
-- 层、站点和干预强度只在 dev 选择。
+- 层、站点和干预强度只在每个交叉验证轮次的 dev fold 选择。
 
 ## 实施顺序
 
@@ -255,9 +236,9 @@ GEPA 只优化文本组件，不访问隐藏激活。
 8. 实现结构化 update compiler 和版本管理。
 9. 接入 GEPA adapter。
 10. 接入 AutoSaddler scenario plugin。
-11. 运行 120-task 主机制实验。
+11. 在全部 120 个 paper-train 任务上运行主机制实验，并做任务级五折分析。
 12. 在 SWE domain 复核。
-13. 冻结 Harness 后运行 Terminal-Bench 2.1 和 SWE-bench Verified。
+13. 冻结 Harness 后运行 Terminal-Bench 2.0 和 SWE-bench Verified。
 
 ## 学校机器运行环境
 

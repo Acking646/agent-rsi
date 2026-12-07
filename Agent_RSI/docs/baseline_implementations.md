@@ -20,9 +20,10 @@ Install the optional baseline packages in the experiment environment:
 uv pip install -r requirements-baselines.txt
 ```
 
-All three methods use the same Qwen3 checkpoint, task split, Harbor environment, official
-task verifier, rollout record format, and five Harness modules. They differ only in the
-authorized optimization behavior.
+All three methods use the same Qwen3 checkpoint, all 120 manifest-train tasks, fixed
+task order, Harbor environment, official verifier, rollout record format, budget, and
+five Harness modules. The fixed support batch is sampled from those same 120 tasks and
+is not reported as held-out. They differ only in the authorized optimization behavior.
 
 ## Text Reflection
 
@@ -32,9 +33,9 @@ the same task. It does not create a new Harness version and its memory is not re
 other tasks.
 
 ```bash
-agent-rsi --config configs/real_pilot.json text-reflection \
+agent-rsi --config configs/formal_study.json text-reflection \
   --dataset-root data/modularrsi --domain tb \
-  --out runs/text-reflection-tb --rollouts 1 --max-tasks 30
+  --out runs/text-reflection-tb --rollouts 3
 ```
 
 ## GEPA
@@ -46,24 +47,28 @@ GEPA's official Pareto selection, round-robin component mutation, validation tra
 budget, persistence, and resume code remain unchanged.
 
 ```bash
-agent-rsi --config configs/real_pilot.json gepa \
+agent-rsi --config configs/formal_study.json gepa \
   --dataset-root data/modularrsi --domain tb --out runs/gepa-tb \
-  --max-metric-calls 400 --reflection-minibatch-size 3 --rollouts 1
+  --max-metric-calls 400 --reflection-minibatch-size 3 \
+  --validation-tasks 10 --rollouts 3
 ```
 
 ## AutoSaddler
 
 The V2 scenario uses AutoSaddler's frozen-key component-map space. Its official engine
 selects the train minibatch, diagnoses failures, applies structured component updates,
-performs matched before/after acceptance, quarantines development evaluation, ranks
+performs matched before/after acceptance, evaluates a fixed support alias batch, ranks
 accepted candidates, records the event log, and enforces rollout/iteration budgets.
+The aliases satisfy AutoSaddler's disjoint-ID contract while pointing to tasks already
+in the 120-task paper-train set; they do not create a held-out split.
 The project supplies the Harbor evaluator, evidence artifact builder, structured prompt
 pack, and a Qwen3 `AgentProvider`.
 
 ```bash
-agent-rsi --config configs/real_pilot.json autosaddler \
+agent-rsi --config configs/formal_study.json autosaddler \
   --dataset-root data/modularrsi --domain tb --out runs/autosaddler-tb \
-  --max-rollouts 400 --max-iterations 3 --batch-size 8 --rollouts 1
+  --max-rollouts 400 --max-iterations 3 --batch-size 10 \
+  --validation-tasks 10 --rollouts 3
 ```
 
 A full benchmark run requires Linux, Docker, the ModularRSI task checkout, and an NVIDIA

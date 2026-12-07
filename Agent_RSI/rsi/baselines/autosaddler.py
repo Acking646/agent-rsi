@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 from collections.abc import Mapping
 from pathlib import Path
@@ -10,7 +9,6 @@ from typing import Any
 
 from rsi.baselines.common import candidate_to_harness, harness_to_candidate
 from rsi.datasets import SelectedTask
-from rsi.harness.schema import HarnessSpec
 
 
 class QwenAgentProvider:
@@ -56,8 +54,8 @@ class QwenAgentProvider:
                 / "provider_activations"
                 / f"{self.index:05d}.npz",
                 max_new_tokens=1536,
-                temperature=0.0,
-                top_p=1.0,
+                temperature=float(self.runner.agent.get("temperature", 0.6)),
+                top_p=float(self.runner.agent.get("top_p", 0.95)),
                 thinking=bool(self.runner.agent.get("thinking", True)),
                 seed=int(self.runner.config["seed"]) + self.index,
             )
@@ -121,15 +119,15 @@ class HarnessEvaluator:
         finally:
             materialized.release()
         harness = candidate_to_harness(values, prefix="autosaddler")
-        tasks = [
-            SelectedTask(
-                name=case.case_id,
+        tasks_by_case = {
+            case.case_id: SelectedTask(
+                name=str(case.payload.get("task_name", case.case_id)),
                 path=Path(str(case.payload["path"])),
                 split=case.split,
                 domain=str(case.payload["domain"]),
             )
             for case in cases
-        ]
+        }
         observations = []
         for repetition in range(context.repetitions):
             pending = []
@@ -153,7 +151,7 @@ class HarnessEvaluator:
                     pending.append(case.case_id)
             records = []
             if pending:
-                selected = [task for task in tasks if task.name in pending]
+                selected = [tasks_by_case[case_id] for case_id in pending]
                 records = await self.runner.run_tasks(
                     selected,
                     harness,
@@ -167,7 +165,8 @@ class HarnessEvaluator:
                     observations.append(cached_by_case[case.case_id])
                     continue
                 attempt_id, attempt_number = attempts[case.case_id]
-                record = by_task.get(case.case_id)
+                task_name = str(case.payload.get("task_name", case.case_id))
+                record = by_task.get(task_name)
                 if record is None:
                     context.attempt_sink.fail(
                         attempt_id, "missing_harbor_record", Cost(rollouts=1)
@@ -306,8 +305,15 @@ class HarnessPromptPack:
         elif kind == "evolve":
             properties = {
                 "schema_version": {"const": "autosaddler-evolution/v1"},
-                "parent_ids": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-                "component_sources": {"type": "object", "additionalProperties": {"type": "string"}},
+                "parent_ids": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "minItems": 1,
+                },
+                "component_sources": {
+                    "type": "object",
+                    "additionalProperties": {"type": "string"},
+                },
                 "rationale": {"type": "string"},
             }
             required = (
@@ -342,8 +348,8 @@ class HarnessPromptPack:
             }
             required = ("schema_version", "lessons")
             task = (
-                "Summarize only lessons supported by the aggregate development feedback. "
-                "Do not reveal or speculate about held-out test tasks."
+                "Summarize only lessons supported by the aggregate support feedback. "
+                "Do not reveal or speculate about external benchmark tasks."
             )
         else:
             raise ValueError(f"Unknown AutoSaddler session kind: {kind}")
@@ -351,7 +357,7 @@ class HarnessPromptPack:
             kind=kind,
             system_context=(
                 "You optimize a constrained software-agent harness. Use only provided "
-                "training/development artifacts and obey the structured output contract."
+                "paper-train/support artifacts and obey the structured output contract."
             ),
             task_prompt=task,
             skills={},
@@ -361,25 +367,31 @@ class HarnessPromptPack:
         )
 
 
-def _cases(tasks, split):
+def _cases(tasks, split, *, case_prefix=""):
     from autosaddler.v2.core.domain import Case
 
     return tuple(
         Case(
-            case_id=task.name,
+            case_id=f"{case_prefix}{task.name}",
             split=split,
-            payload={"path": str(task.path.resolve()), "domain": task.domain},
+            payload={
+                "path": str(task.path.resolve()),
+                "domain": task.domain,
+                "task_name": task.name,
+            },
         )
         for task in tasks
     )
 
 
-def build_scenario(runner, train_tasks, dev_tasks, run_dir, store, *, rollouts=1):
+def build_scenario(runner, train_tasks, support_tasks, run_dir, store, *, rollouts=1):
     from autosaddler.v2.core.ports import ScenarioComponents
     from autosaddler.v2.harness.component_map import ComponentMapHarnessSpace
 
+    baseline = runner.baseline_harness()
+    baseline_candidate = harness_to_candidate(baseline)
     harness_space = ComponentMapHarnessSpace(
-        baseline=harness_to_candidate(HarnessSpec.baseline()),
+        baseline=baseline_candidate,
         store_root=run_dir / "candidates",
         materialization_root=run_dir / "materialized",
         validator=lambda value: candidate_to_harness(
@@ -394,18 +406,20 @@ def build_scenario(runner, train_tasks, dev_tasks, run_dir, store, *, rollouts=1
         evidence_builder=HarnessEvidenceBuilder(store),
         prompt_pack=HarnessPromptPack(),
         train_cases=_cases(train_tasks, "train"),
-        development_cases=_cases(dev_tasks, "development"),
+        # AutoSaddler requires disjoint case IDs. The development cases come
+        # from ALFWorld's benchmark-provided valid_seen split.
+        development_cases=_cases(support_tasks, "development", case_prefix="support::"),
         required_capabilities=frozenset({"read_workspace"}),
         evaluation_repetitions=rollouts,
         resolved_entities={
             "resolved/sources/harness.json": {
                 "space": "component_map",
-                "modules": list(harness_to_candidate(HarnessSpec.baseline())),
+                "modules": list(baseline_candidate),
             },
             "resolved/sources/dataset.json": {
                 "train_case_ids": [task.name for task in train_tasks],
-                "development_case_ids": [task.name for task in dev_tasks],
-                "test": {"state": "opaque", "opened": False},
+                "support_case_ids": [task.name for task in support_tasks],
+                "benchmark_development_split": "valid_seen",
             },
         },
     )
@@ -414,15 +428,14 @@ def build_scenario(runner, train_tasks, dev_tasks, run_dir, store, *, rollouts=1
 def run_autosaddler(
     runner,
     train_tasks,
-    dev_tasks,
-    heldout_tasks,
+    support_tasks,
     *,
     max_rollouts: int,
     max_iterations: int,
     batch_size: int,
     rollouts: int = 1,
 ):
-    """Run official AutoSaddlerEngine and evaluate its selected harness."""
+    """Run AutoSaddler on all paper-train tasks with a support batch."""
     from autosaddler.v2.core.engine import AutoSaddlerEngine
     from autosaddler.v2.core.policies import (
         BudgetPolicy,
@@ -437,7 +450,7 @@ def run_autosaddler(
     run_dir = runner.output / "autosaddler" / "official_run"
     store = LocalRunStore(run_dir=run_dir, run_id="agent-rsi-autosaddler")
     scenario = build_scenario(
-        runner, train_tasks, dev_tasks, run_dir, store, rollouts=rollouts
+        runner, train_tasks, support_tasks, run_dir, store, rollouts=rollouts
     )
     policies = PolicyBundle(
         task_selection=EpochShuffledTaskSelectionPolicy(
@@ -446,9 +459,7 @@ def run_autosaddler(
         acceptance=MatchedValidStrictImprovement(),
         development=FullOnAcceptDevelopment(),
         ranking=MeanDevelopmentRanking(),
-        budget=BudgetPolicy(
-            max_rollouts=max_rollouts, max_iterations=max_iterations
-        ),
+        budget=BudgetPolicy(max_rollouts=max_rollouts, max_iterations=max_iterations),
     )
     store.initialize(
         resolved_config={
@@ -483,22 +494,15 @@ def run_autosaddler(
         materialized.release()
     harness = candidate_to_harness(values, prefix="autosaddler")
     harness.save(runner.output / "autosaddler" / "selected_harness.json")
-    heldout = asyncio.run(
-        runner.run_tasks(
-            list(heldout_tasks),
-            harness,
-            "autosaddler/frozen-internal-heldout",
-            rollouts,
-        )
-    )
     summary = {
         "method": "AutoSaddler V2 official engine",
         "selected_harness": harness.version_id,
         "selected_candidate_id": result.selected_candidate_id,
-        "development_score": result.development_score,
+        "support_score": result.development_score,
         "iterations": result.iterations,
-        "heldout_rollouts": len(heldout),
-        "heldout_successes": sum(record.success for record in heldout),
+        "train_tasks": len(train_tasks),
+        "support_tasks": len(support_tasks),
+        "benchmark_development_split": "valid_seen",
     }
     target = runner.output / "autosaddler" / "result.json"
     target.write_text(

@@ -14,6 +14,6 @@ ModularRSI_2000_Instances/
     └── tasks/<task-name>/task.toml
 ```
 
-`rsi.datasets.modularrsi_splits()` 只使用每个域的 120 个官方 train 任务，以固定 seed 洗牌后划分为 80 个 evolve、20 个 dev 和 20 个 held-out；pilot 使用 evolve 的前 30 个任务。任务名称、角色和顺序可由 selection digest 审计。官方 pool 不参与 Harness 更新门控，可留作额外外部评测。
+`rsi.datasets.modularrsi_paper_tasks()` 使用每个域全部 120 个官方 `train` 任务，并以 `task_seed=0` 固定顺序；不再创建内部 evolve/dev/held-out 切分。Pilot 只是在种子 2026 下取 30 个任务的链路测试子集。任务名称和顺序可由 selection digest 审计。正式泛化结果只来自冻结 Harness 后运行的外部 Terminal-Bench 和 SWE-bench。
 
 Windows 无法完整检出数据中带冒号的路径，因此完整任务数据应放在 Linux 文件系统。`scripts/bootstrap_modularrsi.sh` 可按固定 revision 下载并对照本仓库清单核验。代码运行入口见根目录 `README.md`。

@@ -17,42 +17,6 @@ class SelectedTask:
     domain: str
 
 
-def modularrsi_splits(
-    dataset_root: str | Path,
-    domain: str,
-    seed: int = 2026,
-) -> dict[str, list[SelectedTask]]:
-    root = Path(dataset_root) / domain
-    manifest_path = root / "manifest.json"
-    tasks_dir = root / "tasks"
-    if not manifest_path.is_file() or not tasks_dir.is_dir():
-        raise FileNotFoundError(
-            f"Expected ModularRSI domain with manifest.json and tasks/: {root}"
-        )
-    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    train = [row for row in manifest["tasks"] if row.get("split") == "train"]
-    if len(train) != 120:
-        raise ValueError(f"Expected 120 ModularRSI train tasks, found {len(train)}")
-    rng = random.Random(seed)
-    rng.shuffle(train)
-    roles = {
-        "evolve": train[:80],
-        "dev": train[80:100],
-        "heldout": train[100:120],
-        "pilot": train[:30],
-    }
-    selected = {}
-    for split, rows in roles.items():
-        values = []
-        for row in rows:
-            path = tasks_dir / row["name"]
-            if not path.is_dir():
-                raise FileNotFoundError(f"Task missing from checkout: {path}")
-            values.append(SelectedTask(row["name"], path, split, domain))
-        selected[split] = values
-    return selected
-
-
 def modularrsi_paper_tasks(
     dataset_root: str | Path,
     domain: str,
@@ -84,6 +48,45 @@ def modularrsi_paper_tasks(
             raise FileNotFoundError(f"Task missing from checkout: {path}")
         selected.append(SelectedTask(row["name"], path, "evolution", domain))
     return selected
+
+
+def modularrsi_pilot_tasks(
+    dataset_root: str | Path,
+    domain: str,
+    seed: int = 2026,
+    count: int = 30,
+) -> list[SelectedTask]:
+    """Return a deterministic smoke subset without defining a formal split."""
+    if not 0 < count <= 120:
+        raise ValueError("Pilot task count must be between 1 and 120")
+    return [
+        SelectedTask(task.name, task.path, "pilot", task.domain)
+        for task in modularrsi_paper_tasks(dataset_root, domain, seed)[:count]
+    ]
+
+
+def task_disjoint_folds(
+    task_ids: list[str] | tuple[str, ...],
+    folds: int = 5,
+    seed: int = 2026,
+) -> list[set[str]]:
+    """Assign each task to one deterministic mechanism-analysis fold.
+
+    These folds are only for task-disjoint probe cross-validation. They do not
+    remove tasks from the 120-task ModularRSI evolution set.
+    """
+    unique = sorted(set(task_ids))
+    if folds < 3:
+        raise ValueError(
+            "At least three folds are required for train/dev/test rotation"
+        )
+    if len(unique) < folds:
+        raise ValueError("The number of tasks must be at least the number of folds")
+    random.Random(seed).shuffle(unique)
+    result = [set() for _ in range(folds)]
+    for index, task_id in enumerate(unique):
+        result[index % folds].add(task_id)
+    return result
 
 
 def local_harbor_tasks(

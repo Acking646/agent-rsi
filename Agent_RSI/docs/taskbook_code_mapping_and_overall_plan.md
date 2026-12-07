@@ -8,8 +8,8 @@
 | 真实 Agent 执行 | `rsi/adapters/harbor_agent.py` | 已实现宿主机 Qwen3 推理、Harbor 容器命令执行、上下文管理和完成判断 |
 | 多粒度状态采集 | `InstrumentedModel` | 已在每次模型调用采集指定层 residual、attention、MLP 输出并与调用/步骤关联 |
 | 失败诊断与提案 | `generate_structured_update()` | 已从失败 Episode 生成根因、责任步骤、目标模块和结构化操作；弱证据允许 NO_OP |
-| 跨轮次 RSI | `rsi/formal.py`、`rsi/evolution/version_store.py` | 已实现父版本执行、失败提案、候选编译、同批次复验、dev 门控、版本写回和下一代复用 |
-| 泛化评测 | `rsi/datasets.py`、`scripts/run_external_eval.sh` | 已实现 task-disjoint held-out；冻结 Harness 可在 Terminal-Bench 和 Harbor 格式 SWE-bench 上运行 |
+| 跨轮次 RSI | `rsi/formal.py`、`rsi/evolution/version_store.py` | 已实现父版本执行、失败提案、候选编译、同批次复验、固定 support 门控、版本写回和下一代复用 |
+| 泛化评测 | `rsi/datasets.py`、`scripts/run_external_eval.sh` | 已移除内部 held-out；冻结 Harness 可在 Terminal-Bench 和 Harbor 格式 SWE-bench 外部任务上运行 |
 | 机制读出 | `rsi/mechanism/probe.py`、`collect.py` | 已实现文本控制和逐层线性 Probe，训练/dev/test 按任务隔离 |
 
 ## 方案中的因果链
@@ -25,7 +25,7 @@ Token 前缀与生成阶段
         ↓
 编译后的 Harness 子版本
         ↓
-同批次、dev 与 held-out 的官方 verifier 结果
+同批次、固定 support 与外部 benchmark 的官方 verifier 结果
 ```
 
 当前已完成相关性读出和真实更新闭环。Sequential activation patching、必要性消融、方向 steering、ReCast 表示训练，以及官方 GEPA/AutoSaddler 对照应作为后续 GPU 实验模块接入；配置文件不会把这些尚未执行的实验伪装成已有结果。

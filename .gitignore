@@ -1,2 +1,13 @@
 # Downloaded model weights and local model artifacts stay on this machine.
 /models/
+/Agent_RSI/alfworld-data/
+alfworld-data/
+/.conda/
+/.pip-cache/
+/.tmp/
+/.venv-agent-rsi/
+/downloads/
+/.gitignore.bak-*
+/Agent_RSI/configs/alfworld_study_local_gpu4.json
+/Agent_RSI/scripts/cache_and_run_*_gpu4.sh
+/Agent_RSI/scripts/*.bak-*

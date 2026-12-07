@@ -1,0 +1,43 @@
+{
+  "protocol_version": "alfworld-container-free-v1",
+  "seed": 2026,
+  "task_seed": 0,
+  "model": {
+    "id": "../../models/Qwen3-8B",
+    "revision": null,
+    "dtype": "bfloat16",
+    "device": "cuda"
+  },
+  "dataset": {
+    "id": "ALFWorld-text",
+    "revision": "0.4.2",
+    "source_split": "train"
+  },
+  "alfworld": {
+    "data_root": "../alfworld-data",
+    "base_config": "alfworld_base.yaml",
+    "evolution_tasks": 120,
+    "support_tasks": 20,
+    "support_split": "valid_seen",
+    "external_split": "valid_unseen",
+    "external_tasks": 134
+  },
+  "agent": {
+    "runtime": "alfworld-text",
+    "max_steps": 30,
+    "rollouts_per_task": 3,
+    "temperature": 0.6,
+    "top_p": 0.95,
+    "max_new_tokens": 256,
+    "thinking": true
+  },
+  "activation_capture": {
+    "sites": ["residual", "attention", "mlp"],
+    "stages": ["prompt_end", "proposal_prefix"],
+    "capture_all_tokens": false,
+    "max_saved_tokens_per_call": 8,
+    "layers": [3, 10, 17, 24, 31],
+    "storage": "npz",
+    "dtype": "float16"
+  }
+}

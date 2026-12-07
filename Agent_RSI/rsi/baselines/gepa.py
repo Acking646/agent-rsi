@@ -8,7 +8,6 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from rsi.baselines.common import candidate_to_harness, harness_to_candidate
-from rsi.harness.schema import HarnessSpec
 
 
 class HarborGEPAAdapter:
@@ -35,7 +34,8 @@ class HarborGEPAAdapter:
         for task in batch:
             task_records = by_task.get(task.name, [])
             score = (
-                sum(float(record.success) for record in task_records) / len(task_records)
+                sum(float(record.success) for record in task_records)
+                / len(task_records)
                 if task_records
                 else 0.0
             )
@@ -127,8 +127,8 @@ class QwenReflectionLM:
             / "reflection_activations"
             / f"{self.index:05d}.npz",
             max_new_tokens=1536,
-            temperature=0.0,
-            top_p=1.0,
+            temperature=float(self.runner.agent.get("temperature", 0.6)),
+            top_p=float(self.runner.agent.get("top_p", 0.95)),
             thinking=bool(self.runner.agent.get("thinking", True)),
             seed=int(self.runner.config["seed"]) + self.index,
         )
@@ -139,22 +139,21 @@ class QwenReflectionLM:
 def run_gepa(
     runner,
     train_tasks,
-    dev_tasks,
-    heldout_tasks,
+    support_tasks,
     *,
     max_metric_calls: int,
     reflection_minibatch_size: int = 3,
     rollouts: int = 1,
 ):
-    """Run the official GEPA search and freeze its selected candidate for heldout."""
+    """Run GEPA on all paper-train tasks with a fixed support batch."""
     import gepa
 
-    seed_candidate = harness_to_candidate(HarnessSpec.baseline())
+    seed_candidate = harness_to_candidate(runner.baseline_harness())
     adapter = HarborGEPAAdapter(runner, rollouts=rollouts)
     result = gepa.optimize(
         seed_candidate=seed_candidate,
         trainset=list(train_tasks),
-        valset=list(dev_tasks),
+        valset=list(support_tasks),
         adapter=adapter,
         reflection_lm=QwenReflectionLM(runner),
         max_metric_calls=max_metric_calls,
@@ -176,24 +175,14 @@ def run_gepa(
         raise TypeError("GEPA returned a non-mapping candidate")
     harness = candidate_to_harness(best, prefix="gepa")
     harness.save(runner.output / "gepa" / "selected_harness.json")
-    heldout = asyncio.run(
-        runner.run_tasks(
-            list(heldout_tasks),
-            harness,
-            "gepa/frozen-internal-heldout",
-            rollouts,
-        )
-    )
     summary = {
         "method": "GEPA official optimizer",
         "selected_harness": harness.version_id,
         "max_metric_calls": max_metric_calls,
         "adapter_metric_calls": adapter.evaluation_index,
-        "heldout_rollouts": len(heldout),
-        "heldout_successes": sum(record.success for record in heldout),
-        "heldout_pass_rate": (
-            sum(record.success for record in heldout) / len(heldout) if heldout else 0.0
-        ),
+        "train_tasks": len(train_tasks),
+        "support_tasks": len(support_tasks),
+        "benchmark_development_split": "valid_seen",
         "official_result": result.to_dict(),
     }
     target = runner.output / "gepa" / "result.json"
